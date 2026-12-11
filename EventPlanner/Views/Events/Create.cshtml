@@ -1,0 +1,577 @@
+﻿@model Common.Models.Event
+@{
+    ViewData["Title"] = "New event";
+}
+
+<style>
+    .x-wrap {
+        --ev-tint: #fbfaf7;
+        max-width: 1120px;
+        margin: 0 auto;
+    }
+
+    .x-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+    }
+
+        .x-top h1 {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 3.2rem;
+            font-weight: 400;
+            margin: 0;
+            line-height: 1;
+        }
+
+            .x-top h1 em {
+                font-style: italic;
+                color: var(--ef-accent);
+            }
+
+    /* Full-width catalogue ticket row */
+    .ev-row {
+        position: relative;
+        display: grid;
+        grid-template-columns: 96px minmax(0, 1fr) 210px;
+        background: var(--ev-tint);
+        border: 1px solid var(--ef-border);
+        border-radius: 14px;
+        margin-bottom: 2.2rem;
+    }
+
+    .ev-date {
+        padding: 1.1rem 0 1.1rem 1.25rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .ev-day {
+        font-family: 'Instrument Serif', Georgia, serif;
+        font-size: 3.4rem;
+        line-height: 0.9;
+        letter-spacing: -0.03em;
+    }
+
+    .ev-wd {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--ef-muted);
+        margin-top: 0.35rem;
+    }
+
+    .ev-body {
+        display: flex;
+        gap: 1rem;
+        padding: 1.1rem 1rem 1.1rem 0.25rem;
+        min-width: 0;
+    }
+
+    .ev-thumb {
+        position: relative;
+        flex: 0 0 84px;
+        height: 108px;
+        border-radius: 8px;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+        font-family: 'Instrument Serif', Georgia, serif;
+        font-size: 3rem;
+    }
+
+        .ev-thumb img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .ev-thumb.has-img img {
+            display: block;
+        }
+
+        .ev-thumb.has-img span {
+            visibility: hidden;
+        }
+
+    .ev-tone-0 {
+        background: #dfe6f7;
+        color: #1e3a8a;
+    }
+
+    .ev-tone-1 {
+        background: #efe6d6;
+        color: #7a5a22;
+    }
+
+    .ev-tone-2 {
+        background: #dce9e1;
+        color: #2f6046;
+    }
+
+    .ev-tone-3 {
+        background: #ecdfe4;
+        color: #7d3c55;
+    }
+
+    .ev-info {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .ev-cat {
+        margin: 0 0 0.25rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--ef-accent);
+    }
+
+    .ev-title {
+        font-family: 'Instrument Serif', Georgia, serif;
+        font-weight: 400;
+        font-size: 1.75rem;
+        line-height: 1.1;
+        margin: 0 0 0.4rem;
+    }
+
+    .ev-line {
+        margin: 0;
+        font-size: 0.88rem;
+        color: var(--ef-muted);
+        line-height: 1.5;
+    }
+
+        .ev-line strong {
+            color: var(--ef-ink);
+            font-weight: 600;
+        }
+
+    .ev-stub {
+        position: relative;
+        border-left: 1px dashed #cfcbc2;
+        padding: 1.1rem 1.25rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.6rem;
+        align-items: center;
+    }
+
+        .ev-stub::before, .ev-stub::after {
+            content: "";
+            position: absolute;
+            left: -12px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--ef-surface);
+            border: 1px solid var(--ef-border);
+        }
+
+        .ev-stub::before {
+            top: -12px;
+            clip-path: inset(50% 0 0 0);
+        }
+
+        .ev-stub::after {
+            bottom: -12px;
+            clip-path: inset(0 0 50% 0);
+        }
+
+    .ev-price {
+        font-family: 'Instrument Serif', Georgia, serif;
+        font-size: 3.6rem;
+        line-height: 1;
+    }
+
+    .ev-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #2f6046;
+    }
+
+        .ev-status::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+    .ev-status--low {
+        color: #9a5b00;
+    }
+
+    .ev-status--out {
+        color: #a3262a;
+    }
+
+    .ev-status--past {
+        color: var(--ef-muted);
+    }
+
+    .ev-past .ev-day, .ev-past .ev-title {
+        color: var(--ef-muted);
+    }
+
+    .ev-past .ev-thumb {
+        filter: grayscale(1);
+        opacity: 0.75;
+    }
+
+    .is-empty {
+        color: #a7a39a !important;
+    }
+
+    /* Unboxed bare-line inputs */
+    .x-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.75rem 2.25rem;
+        align-items: end;
+    }
+
+    .x-span-2 {
+        grid-column: span 2;
+    }
+
+    .x-span-3 {
+        grid-column: 1 / -1;
+    }
+
+    .x-lbl {
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--ef-muted);
+        display: block;
+        margin-bottom: 0.25rem;
+    }
+
+    .x-line {
+        width: 100%;
+        background: transparent;
+        border: 0;
+        border-bottom: 1.5px solid #d5d0c4;
+        border-radius: 0;
+        padding: 0.35rem 0;
+        color: var(--ef-ink);
+        font-size: 1rem;
+    }
+
+        .x-line:focus {
+            outline: none;
+            border-bottom-color: var(--ef-accent);
+        }
+
+    .x-line--big {
+        font-family: 'Instrument Serif', Georgia, serif;
+        font-size: 2.5rem;
+        line-height: 1.05;
+        border-bottom-width: 2px;
+    }
+
+    .x-ruled {
+        width: 100%;
+        min-height: 6.3rem;
+        resize: vertical;
+        background: transparent;
+        border: 0;
+        border-left: 2px solid var(--ef-accent);
+        padding: 0 0 0 0.9rem;
+        line-height: 2.1rem;
+        font-size: 0.95rem;
+        color: var(--ef-ink);
+        background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 2rem, rgba(213,208,196,.65) 2rem, rgba(213,208,196,.65) 2.1rem);
+    }
+
+        .x-ruled:focus {
+            outline: none;
+        }
+
+    .x-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        margin-top: 0.45rem;
+    }
+
+    .x-tag {
+        background: none;
+        border: 1px solid #d5d0c4;
+        border-radius: 999px;
+        padding: 0.15rem 0.65rem;
+        font-size: 0.76rem;
+        color: var(--ef-muted);
+        cursor: pointer;
+    }
+
+        .x-tag:hover {
+            border-color: var(--ef-ink);
+            color: var(--ef-ink);
+        }
+
+    .x-foot {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+        margin-top: 2rem;
+    }
+
+    .field-validation-error {
+        font-size: 0.78rem;
+        color: #a3262a;
+        display: block;
+        margin-top: 0.25rem;
+    }
+
+    @@media (max-width: 767.98px) {
+        .x-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .x-span-2, .x-span-3 {
+            grid-column: auto;
+        }
+
+        .ev-row {
+            grid-template-columns: 64px minmax(0, 1fr);
+        }
+
+        .ev-stub {
+            grid-column: 1 / -1;
+            border-left: 0;
+            border-top: 1px dashed #cfcbc2;
+            flex-direction: row;
+            justify-content: space-between;
+        }
+    }
+</style>
+
+<div class="x-wrap">
+    <div class="x-top">
+        <h1>New <em>event</em></h1>
+        <span style="font-size:0.82rem;color:var(--ef-muted)">Live ticket strip + bare ink lines</span>
+    </div>
+
+    @if (TempData["message"] is string ok)
+    {
+        <div class="alert alert-success">@ok <a asp-action="Index">View events</a></div>
+    }
+    @if (TempData["error"] is string err)
+    {
+        <div class="alert alert-danger">@err</div>
+    }
+
+    <!-- Full-width live preview matching Index.cshtml -->
+    <article class="ev-row" id="pvRow" aria-hidden="true">
+        <div class="ev-date">
+            <span class="ev-day is-empty" id="pvDay">--</span>
+            <span class="ev-wd is-empty" id="pvWd">---</span>
+        </div>
+        <div class="ev-body">
+            <div class="ev-thumb ev-tone-0" id="pvThumb">
+                <span id="pvInitial">?</span>
+                <img id="pvImg" alt="" />
+            </div>
+            <div class="ev-info">
+                <p class="ev-cat is-empty" id="pvCat">Uncategorised</p>
+                <h2 class="ev-title is-empty" id="pvTitle">Untitled</h2>
+                <p class="ev-line is-empty" id="pvOrg">Organised by ...</p>
+                <p class="ev-line"><strong id="pvTime" class="is-empty">--:--</strong> <span id="pvVenue" class="is-empty">at Venue</span></p>
+            </div>
+        </div>
+        <div class="ev-stub">
+            <div class="ev-price is-empty" id="pvPrice">Price</div>
+            <span class="ev-status is-empty" id="pvStatus">Capacity</span>
+        </div>
+    </article>
+
+    <form id="crForm" asp-action="Create" method="post" novalidate>
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <input asp-for="Date" type="hidden" id="Date" />
+
+        <div class="x-grid">
+            <div class="x-span-2">
+                <label asp-for="Title" class="x-lbl">Title</label>
+                <input asp-for="Title" class="x-line x-line--big" placeholder="Event title..." autocomplete="off" />
+                <span asp-validation-for="Title"></span>
+            </div>
+
+            <div>
+                <label asp-for="Category" class="x-lbl">Category</label>
+                <input asp-for="Category" class="x-line" placeholder="Category..." autocomplete="off" />
+                <div class="x-tags">
+                    <button type="button" class="x-tag" data-fill="Party">Party</button>
+                    <button type="button" class="x-tag" data-fill="Workshop">Workshop</button>
+                    <button type="button" class="x-tag" data-fill="Concert">Concert</button>
+                    <button type="button" class="x-tag" data-fill="Meetup">Meetup</button>
+                </div>
+                <span asp-validation-for="Category"></span>
+            </div>
+
+            <div class="x-span-3">
+                <label asp-for="Description" class="x-lbl">Description</label>
+                <textarea asp-for="Description" class="x-ruled" placeholder="Write details across the ruled lines..."></textarea>
+                <span asp-validation-for="Description"></span>
+            </div>
+
+            <div>
+                <label asp-for="Organiser" class="x-lbl">Organiser</label>
+                <input asp-for="Organiser" class="x-line" placeholder="Host or team..." autocomplete="off" />
+                <span asp-validation-for="Organiser"></span>
+            </div>
+
+            <div>
+                <label for="crDate" class="x-lbl">Date</label>
+                <input id="crDate" type="date" class="x-line" />
+                <span asp-validation-for="Date"></span>
+            </div>
+
+            <div>
+                <label for="crTime" class="x-lbl">Time (24h HH:MM)</label>
+                <input id="crTime" type="text" maxlength="5" placeholder="22:30" class="x-line" autocomplete="off" />
+            </div>
+
+            <div>
+                <label asp-for="Venue" class="x-lbl">Venue</label>
+                <input asp-for="Venue" class="x-line" placeholder="Where it takes place..." autocomplete="off" />
+                <span asp-validation-for="Venue"></span>
+            </div>
+
+            <div>
+                <label asp-for="TicketPrice" class="x-lbl">Price (0 = Free)</label>
+                <input asp-for="TicketPrice" type="number" min="0" step="0.01" class="x-line" placeholder="5.00" />
+                <span asp-validation-for="TicketPrice"></span>
+            </div>
+
+            <div>
+                <label asp-for="Capacity" class="x-lbl">Capacity</label>
+                <input asp-for="Capacity" type="number" min="0" step="1" class="x-line" placeholder="100" />
+                <span asp-validation-for="Capacity"></span>
+            </div>
+
+            <div class="x-span-3">
+                <label asp-for="ImagePath" class="x-lbl">Image URL (optional)</label>
+                <input asp-for="ImagePath" type="url" class="x-line" placeholder="https://..." autocomplete="off" />
+                <span asp-validation-for="ImagePath"></span>
+            </div>
+        </div>
+
+        <div class="x-foot">
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn ef-btn-create">Create Event</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function() {
+            const $ = id => document.getElementById(id);
+            const form = $('crForm');
+            if (!form) return;
+
+            const money = new Intl.NumberFormat(undefined, { style: 'currency', currency: 'EUR' });
+
+            function syncDate() {
+                const d = $('crDate').value;
+                if (!d) { $('Date').value = ''; return null; }
+                const m = ($('crTime').value || '00:00').trim().match(/^(\d{1,2}):(\d{2})$/);
+                const hh = m ? Math.min(23, +m[1]) : 0;
+                const mm = m ? Math.min(59, +m[2]) : 0;
+                const hhStr = String(hh).padStart(2, '0'), mmStr = String(mm).padStart(2, '0');
+                $('Date').value = `${d}T${hhStr}:${mmStr}`;
+                const [y, mo, day] = d.split('-').map(Number);
+                return { dt: new Date(y, mo - 1, day, hh, mm), time: `${hhStr}:${mmStr}` };
+            }
+
+            if ($('Date').value) {
+                const ex = new Date($('Date').value);
+                if (!isNaN(ex)) {
+                    $('crDate').value = `${ex.getFullYear()}-${String(ex.getMonth() + 1).padStart(2, '0')}-${String(ex.getDate()).padStart(2, '0')}`;
+                    $('crTime').value = `${String(ex.getHours()).padStart(2, '0')}:${String(ex.getMinutes()).padStart(2, '0')}`;
+                }
+            }
+
+            function render() {
+                const title = $('Title').value.trim();
+                $('pvTitle').textContent = title || 'Untitled';
+                $('pvTitle').classList.toggle('is-empty', !title);
+                $('pvInitial').textContent = title ? title[0].toUpperCase() : '?';
+                $('pvThumb').className = `ev-thumb ev-tone-${title.length % 4}` + ($('pvImg').getAttribute('src') ? ' has-img' : '');
+
+                const cat = $('Category').value.trim();
+                $('pvCat').textContent = cat || 'Uncategorised';
+                $('pvCat').classList.toggle('is-empty', !cat);
+
+                const org = $('Organiser').value.trim();
+                $('pvOrg').textContent = org ? `Organised by ${org}` : 'Organised by ...';
+                $('pvOrg').classList.toggle('is-empty', !org);
+
+                const venue = $('Venue').value.trim();
+                $('pvVenue').textContent = venue ? `at ${venue}` : 'at Venue';
+                $('pvVenue').classList.toggle('is-empty', !venue);
+
+                const dInfo = syncDate();
+                let isPast = false;
+                if (dInfo && !isNaN(dInfo.dt)) {
+                    isPast = dInfo.dt < new Date();
+                    $('pvDay').textContent = dInfo.dt.getDate();
+                    $('pvDay').classList.remove('is-empty');
+                    $('pvWd').textContent = dInfo.dt.toLocaleDateString(undefined, { weekday: 'short' });
+                    $('pvWd').classList.remove('is-empty');
+                    $('pvTime').textContent = dInfo.time;
+                    $('pvTime').classList.remove('is-empty');
+                } else {
+                    $('pvDay').textContent = '--'; $('pvDay').classList.add('is-empty');
+                    $('pvWd').textContent = '---'; $('pvWd').classList.add('is-empty');
+                    $('pvTime').textContent = '--:--'; $('pvTime').classList.add('is-empty');
+                }
+                $('pvRow').classList.toggle('ev-past', isPast);
+
+                const pRaw = $('TicketPrice').value.trim(), price = parseFloat(pRaw);
+                if (pRaw === '' || isNaN(price)) { $('pvPrice').textContent = 'Price'; $('pvPrice').classList.add('is-empty'); }
+                else { $('pvPrice').textContent = price === 0 ? 'Free' : money.format(price); $('pvPrice').classList.remove('is-empty'); }
+
+                const cRaw = $('Capacity').value.trim(), cap = parseInt(cRaw, 10);
+                const st = $('pvStatus');
+                st.className = 'ev-status';
+                if (cRaw === '' || isNaN(cap)) { st.textContent = 'Capacity'; st.classList.add('is-empty'); }
+                else if (isPast) { st.textContent = 'Ended'; st.classList.add('ev-status--past'); }
+                else if (cap <= 0) { st.textContent = 'Sold out'; st.classList.add('ev-status--out'); }
+                else if (cap <= 10) { st.textContent = `Only ${cap} left`; st.classList.add('ev-status--low'); }
+                else { st.textContent = `${cap} spots left`; }
+            }
+
+            $('ImagePath').addEventListener('input', () => {
+                const url = $('ImagePath').value.trim();
+                if (!url) { $('pvImg').removeAttribute('src'); $('pvThumb').classList.remove('has-img'); return; }
+                $('pvImg').src = url;
+                $('pvThumb').classList.add('has-img');
+            });
+            $('pvImg').addEventListener('error', () => { $('pvImg').removeAttribute('src'); $('pvThumb').classList.remove('has-img'); });
+
+            document.querySelectorAll('.x-tag').forEach(b => b.addEventListener('click', () => {
+                $('Category').value = b.dataset.fill;
+                render();
+            }));
+
+            form.addEventListener('input', render);
+            form.addEventListener('change', render);
+            render();
+        })();
+    </script>
+}

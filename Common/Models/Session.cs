@@ -16,23 +16,24 @@ namespace Common.Models
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
+        [Required(AllowEmptyStrings = false, ErrorMessage = "Cannot be left blank")]
         public string Title { get; set; }
 
+        [Required(AllowEmptyStrings = false, ErrorMessage = "Cannot be left blank")]
         public string Speaker { get; set; }
 
         public DateTime StartTime { get; set; }
 
         public DateTime EndTime { get; set; }
 
+        [Required(AllowEmptyStrings = false, ErrorMessage = "Cannot be left blank")]
         public string Room { get; set; }
 
 
-
-        //foreign key
         [ForeignKey("Event")]
         public int EventId { get; set; }
 
-        //navigational property
+        [Required(ErrorMessage = "Event must be selected")]
         public virtual Event Event { get; set; }
     }
 }

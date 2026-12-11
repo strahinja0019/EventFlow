@@ -1,0 +1,752 @@
+﻿@model IEnumerable<Common.Models.Event>
+@{
+    ViewData["Title"] = "Events";
+
+    var now = DateTime.Now;
+    var events = Model.OrderBy(e => e.Date).ToList();
+    var upcoming = events.Where(e => e.Date >= now).ToList();
+    var next = upcoming.FirstOrDefault();
+    var keyword = Context.Request.Query["keyword"].ToString();
+
+    var categories = events
+        .Select(e => string.IsNullOrWhiteSpace(e.Category) ? "Uncategorised" : e.Category.Trim())
+        .Distinct()
+        .OrderBy(c => c)
+        .ToList();
+
+    var months = events
+        .GroupBy(e => new DateTime(e.Date.Year, e.Date.Month, 1))
+        .OrderBy(g => g.Key)
+        .ToList();
+}
+
+<style>
+    .ev-page {
+        --ev-nav-h: 4.4rem;
+        --ev-tint: #fbfaf7;
+    }
+
+    /* ---------- Masthead ---------- */
+    .ev-masthead {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 1.5rem;
+        padding-bottom: 1.75rem;
+    }
+
+    .ev-headline {
+        font-family: 'Instrument Serif', Georgia, serif;
+        font-weight: 400;
+        font-size: clamp(2.4rem, 5.5vw, 4rem);
+        line-height: 1.02;
+        letter-spacing: -0.02em;
+        margin: 0;
+    }
+
+        .ev-headline em {
+            font-style: italic;
+            color: var(--ef-accent);
+        }
+
+    .ev-next {
+        margin: 0.9rem 0 0;
+        color: var(--ef-muted);
+        font-size: 0.98rem;
+        max-width: 52ch;
+    }
+
+        .ev-next a {
+            color: var(--ef-ink);
+            font-weight: 600;
+            text-decoration: underline;
+            text-decoration-color: var(--ef-border);
+            text-underline-offset: 3px;
+        }
+
+            .ev-next a:hover {
+                text-decoration-color: var(--ef-accent);
+            }
+
+    /* ---------- Toolbar ---------- */
+    .ev-toolbar {
+        border-top: 1px solid var(--ef-border);
+        border-bottom: 1px solid var(--ef-border);
+        padding: 1rem 0;
+        display: grid;
+        gap: 0.9rem;
+    }
+
+    .ev-search {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+        .ev-search input {
+            flex: 1;
+            min-width: 0;
+            border: 1px solid var(--ef-border);
+            background: var(--ev-tint);
+            border-radius: 999px;
+            padding: 0.6rem 1.1rem;
+            font-size: 0.95rem;
+            color: var(--ef-ink);
+        }
+
+            .ev-search input:focus {
+                outline: 2px solid var(--ef-accent);
+                outline-offset: 1px;
+                background: #fff;
+            }
+
+        .ev-search button,
+        .ev-search a {
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            padding: 0.55rem 1.1rem;
+            display: inline-flex;
+            align-items: center;
+            white-space: nowrap;
+        }
+
+        .ev-search button {
+            background: var(--ef-ink);
+            color: #fff;
+            border: 1px solid var(--ef-ink);
+        }
+
+            .ev-search button:hover {
+                background: var(--ef-accent);
+                border-color: var(--ef-accent);
+            }
+
+        .ev-search a {
+            color: var(--ef-muted);
+            border: 1px solid var(--ef-border);
+            text-decoration: none;
+        }
+
+            .ev-search a:hover {
+                color: var(--ef-ink);
+                background: #f1efe9;
+            }
+
+    .ev-filters {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .ev-chip {
+        border: 1px solid var(--ef-border);
+        background: #fff;
+        color: var(--ef-muted);
+        border-radius: 999px;
+        padding: 0.3rem 0.85rem;
+        font-size: 0.82rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color .15s, color .15s, border-color .15s;
+    }
+
+        .ev-chip:hover {
+            color: var(--ef-ink);
+            border-color: #cfcbc2;
+        }
+
+        .ev-chip[aria-pressed="true"] {
+            background: var(--ef-ink);
+            border-color: var(--ef-ink);
+            color: #fff;
+        }
+
+        .ev-chip:focus-visible,
+        .ev-more:focus-visible,
+        .ev-check input:focus-visible {
+            outline: 2px solid var(--ef-accent);
+            outline-offset: 2px;
+        }
+
+    .ev-check {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: 0.84rem;
+        color: var(--ef-muted);
+        cursor: pointer;
+        user-select: none;
+    }
+
+        .ev-check input {
+            accent-color: var(--ef-accent);
+            width: 1rem;
+            height: 1rem;
+        }
+
+    .ev-count {
+        margin: 1rem 0 0;
+        font-size: 0.85rem;
+        color: var(--ef-muted);
+    }
+
+        .ev-count a {
+            color: var(--ef-accent);
+            font-weight: 600;
+            margin-left: 0.4rem;
+        }
+
+    /* ---------- Month groups ---------- */
+    .ev-month {
+        margin-top: 0.5rem;
+    }
+
+    .ev-month-head {
+        position: sticky;
+        top: var(--ev-nav-h);
+        z-index: 5;
+        display: flex;
+        align-items: baseline;
+        gap: 0.75rem;
+        padding: 1.4rem 0 0.7rem;
+        background: linear-gradient(var(--ef-surface) 82%, rgba(255, 255, 255, 0));
+    }
+
+    .ev-month-name {
+        font-family: 'Instrument Serif', Georgia, serif;
+        font-size: 2rem;
+        line-height: 1;
+        margin: 0;
+        letter-spacing: -0.01em;
+    }
+
+    .ev-month-year {
+        color: var(--ef-muted);
+        font-size: 0.95rem;
+    }
+
+    .ev-month-n {
+        margin-left: auto;
+        color: var(--ef-muted);
+        font-size: 0.82rem;
+    }
+
+    .ev-list {
+        display: grid;
+        gap: 0.9rem;
+    }
+
+    /* ---------- Event ticket row ---------- */
+    .ev-card-link {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+    }
+
+    .ev-row {
+        cursor: pointer;
+        position: relative;
+        display: grid;
+        grid-template-columns: 96px minmax(0, 1fr) 210px;
+        background: var(--ev-tint);
+        border: 1px solid var(--ef-border);
+        border-radius: 14px;
+        transition: border-color .15s;
+    }
+
+        .ev-row:hover {
+            border-color: #c9c4b8;
+        }
+
+        .ev-row[hidden] {
+            display: none;
+        }
+
+    .ev-date {
+        padding: 1.1rem 0 1.1rem 1.25rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .ev-day {
+        font-family: 'Instrument Serif', Georgia, serif;
+        font-size: 3.4rem;
+        line-height: 0.9;
+        letter-spacing: -0.03em;
+        transition: color .15s;
+    }
+
+    .ev-row:hover .ev-day {
+        color: var(--ef-accent);
+    }
+
+    .ev-wd {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--ef-muted);
+        margin-top: 0.35rem;
+    }
+
+    .ev-body {
+        display: flex;
+        gap: 1rem;
+        padding: 1.1rem 1rem 1.1rem 0.25rem;
+        min-width: 0;
+    }
+
+    .ev-thumb {
+        position: relative;
+        flex: 0 0 84px;
+        height: 108px;
+        border-radius: 8px;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+        font-family: 'Instrument Serif', Georgia, serif;
+        font-size: 3rem;
+        line-height: 1;
+    }
+
+        .ev-thumb img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .ev-tone-0 {
+        background: #dfe6f7;
+        color: #1e3a8a;
+    }
+
+    .ev-tone-1 {
+        background: #efe6d6;
+        color: #7a5a22;
+    }
+
+    .ev-tone-2 {
+        background: #dce9e1;
+        color: #2f6046;
+    }
+
+    .ev-tone-3 {
+        background: #ecdfe4;
+        color: #7d3c55;
+    }
+
+    .ev-info {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .ev-cat {
+        margin: 0 0 0.3rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--ef-accent);
+    }
+
+    .ev-title {
+        font-family: 'Instrument Serif', Georgia, serif;
+        font-weight: 400;
+        font-size: 1.75rem;
+        line-height: 1.1;
+        letter-spacing: -0.01em;
+        margin: 0 0 0.45rem;
+    }
+
+        .ev-title a {
+            color: var(--ef-ink);
+            text-decoration: none;
+        }
+
+            .ev-title a:hover {
+                text-decoration: underline;
+                text-decoration-thickness: 1px;
+                text-underline-offset: 4px;
+            }
+
+    .ev-line {
+        margin: 0;
+        font-size: 0.88rem;
+        color: var(--ef-muted);
+        line-height: 1.55;
+    }
+
+        .ev-line strong {
+            color: var(--ef-ink);
+            font-weight: 600;
+        }
+
+    /* The perforated stub */
+    .ev-stub {
+        position: relative;
+        border-left: 1px dashed #cfcbc2;
+        padding: 1.1rem 1.25rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.7rem;
+        align-items:center;
+    }
+
+        .ev-stub::before,
+        .ev-stub::after {
+            content: "";
+            position: absolute;
+            left: -12px;
+            width: 24px;
+            height: 24px;
+            box-sizing: border-box;
+            border-radius: 50%;
+            background: var(--ef-surface);
+            border: 1px solid var(--ef-border);
+        }
+
+        .ev-stub::before {
+            top: -12px;
+            clip-path: inset(50% 0 0 0);
+        }
+
+        .ev-stub::after {
+            bottom: -12px;
+            clip-path: inset(0 0 50% 0);
+        }
+
+    .ev-price {
+        font-family: 'Instrument Serif', Georgia, serif;
+        font-size: 4rem;
+        line-height: 1;
+        letter-spacing: -0.01em;
+    }
+
+    .ev-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #2f6046;
+    }
+
+        .ev-status::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+    .ev-status--low {
+        color: #9a5b00;
+    }
+
+    .ev-status--out {
+        color: #a3262a;
+    }
+
+    .ev-status--past {
+        color: var(--ef-muted);
+    }
+
+    .ev-actions {
+        display: flex;
+        gap: 0.4rem;
+    }
+
+    .ev-open {
+        flex: 1;
+        text-align: center;
+        background: var(--ef-ink);
+        color: #fff;
+        border-radius: 8px;
+        padding: 0.45rem 0.75rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background-color .15s;
+    }
+
+        .ev-open:hover {
+            background: var(--ef-accent);
+            color: #fff;
+        }
+
+    .ev-more {
+        width: 2.2rem;
+        border: 1px solid var(--ef-border);
+        background: #fff;
+        border-radius: 8px;
+        color: var(--ef-muted);
+        font-size: 1.1rem;
+        line-height: 1;
+        padding: 0;
+    }
+
+        .ev-more:hover {
+            color: var(--ef-ink);
+            background: #f1efe9;
+        }
+
+        .ev-more::after {
+            display: none;
+        }
+
+    .ev-menu {
+        border-color: var(--ef-border);
+        border-radius: 10px;
+        font-size: 0.88rem;
+        box-shadow: 0 8px 24px rgba(22, 24, 29, 0.1);
+    }
+
+    /* Past events */
+    .ev-past .ev-day,
+    .ev-past .ev-title a {
+        color: var(--ef-muted);
+    }
+
+    .ev-past .ev-thumb {
+        filter: grayscale(1);
+        opacity: .75;
+    }
+
+    .ev-past:hover .ev-day {
+        color: var(--ef-ink);
+    }
+
+    /* ---------- Empty states ---------- */
+    .ev-empty {
+        padding: 4rem 0 3rem;
+        text-align: center;
+    }
+
+        .ev-empty h2 {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-weight: 400;
+            font-size: 2.2rem;
+            margin: 0 0 0.5rem;
+        }
+
+        .ev-empty p {
+            color: var(--ef-muted);
+            max-width: 44ch;
+            margin: 0 auto 1.25rem;
+        }
+
+    /* ---------- Small screens ---------- */
+    @@media (max-width: 767.98px) {
+        .ev-row {
+            grid-template-columns: 64px minmax(0, 1fr);
+        }
+
+        .ev-date {
+            padding-left: 1rem;
+        }
+
+        .ev-day {
+            font-size: 2.6rem;
+        }
+
+        .ev-body {
+            padding-right: 0.9rem;
+        }
+
+        .ev-thumb {
+            flex-basis: 64px;
+            height: 84px;
+            font-size: 2.2rem;
+        }
+
+        .ev-title {
+            font-size: 1.45rem;
+        }
+
+        .ev-stub {
+            grid-column: 1 / -1;
+            border-left: 0;
+            border-top: 1px dashed #cfcbc2;
+            flex-direction: row;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.85rem 1rem;
+        }
+
+            .ev-stub::before,
+            .ev-stub::after {
+                top: -12px;
+                bottom: auto;
+            }
+
+            .ev-stub::before {
+                left: -12px;
+                clip-path: inset(0 0 0 50%);
+            }
+
+            .ev-stub::after {
+                left: auto;
+                right: -12px;
+                clip-path: inset(0 50% 0 0);
+            }
+
+        .ev-actions {
+            width: 100%;
+        }
+
+        .ev-check {
+            margin-left: 0;
+        }
+    }
+</style>
+
+<div class="ev-page">
+
+    <!-- Masthead -->
+    <div class="ev-masthead">
+        <div>
+            <h1 class="ev-headline">
+                @if (upcoming.Count == 0)
+                {
+                    <text>Nothing upcoming on calendar yet</text>
+                }
+                else
+                {
+                    <text>@upcoming.Count <em>@(upcoming.Count == 1 ? "event" : "events")</em> coming up</text>
+                }
+            </h1>
+            @if (next != null)
+            {
+                <p class="ev-next">
+                    Next is <a asp-action="Details" asp-route-id="@next.Id">@next.Title</a>
+                    on @next.Date.ToString("dddd d MMMM") at @next.Venue.
+                </p>
+            }
+        </div>
+        <a asp-action="Create" class="btn ef-btn-create">+ New Event</a>
+    </div>
+
+    <!-- Search + filters -->
+    <div class="ev-toolbar">
+        <form asp-controller="Events" asp-action="Search" method="get" class="ev-search" role="search">
+            <input type="search" name="search" value="@keyword" placeholder="Search by title, organiser, venue or category" aria-label="Search events" />
+            <button type="submit">Search</button>
+            @if (!string.IsNullOrWhiteSpace(keyword))
+            {
+                <a asp-controller="Events" asp-action="Index">Clear</a>
+            }
+        </form>
+    </div>
+
+    @if (events.Count > 0)
+    {
+        <p class="ev-count" id="evCount" aria-live="polite">
+            @events.Count @(events.Count == 1 ? "event" : "events")
+            @if (!string.IsNullOrWhiteSpace(keyword))
+            {
+                <text>matching &ldquo;@keyword&rdquo;</text>
+            }
+        </p>
+
+        <!-- Programme, grouped by month -->
+        @foreach (var month in months)
+        {
+            <section class="ev-month" aria-label="@month.Key.ToString("MMMM yyyy")">
+                <div class="ev-month-head">
+                    <h2 class="ev-month-name">@month.Key.ToString("MMMM")</h2>
+                    <span class="ev-month-year">@month.Key.Year</span>
+                    <span class="ev-month-n">@month.Count() @(month.Count() == 1 ? "event" : "events")</span>
+                </div>
+
+                <div class="ev-list">
+                    @foreach (var ev in month)
+                    {
+                        var cat = string.IsNullOrWhiteSpace(ev.Category) ? "Uncategorised" : ev.Category.Trim();
+                        var isPast = ev.Date < now;
+                        var soldOut = !isPast && ev.Capacity <= 0;
+                        var low = !isPast && ev.Capacity > 0 && ev.Capacity <= 10;
+                        var title = string.IsNullOrWhiteSpace(ev.Title) ? "Untitled" : ev.Title.Trim();
+                        var initial = title.Substring(0, 1).ToUpper();
+                        var tone = title.Length % 4;
+
+
+                        <article class="ev-row @(isPast ? "ev-past" : "")" data-cat="@cat" data-past="@(isPast ? "1" : "0")">
+                            <a class="ev-card-link" asp-controller="Events" asp-action="Details" asp-route-id="@ev.Id" aria-label="View details for @title"></a>
+                            <div class="ev-date">
+                                <span class="ev-day">@ev.Date.Day</span>
+                                <span class="ev-wd">@ev.Date.ToString("ddd")</span>
+                            </div>
+
+                            <div class="ev-body">
+                                <div class="ev-thumb ev-tone-@tone" aria-hidden="true">
+                                    <span>@initial</span>
+                                    @if (!string.IsNullOrWhiteSpace(ev.ImagePath))
+                                    {
+                                        <img src="@ev.ImagePath" alt="" loading="lazy" onerror="this.remove()" />
+                                    }
+                                </div>
+                                <div class="ev-info">
+                                    <p class="ev-cat">@cat</p>
+                                    <h3 class="ev-title"><a asp-action="Details" asp-route-id="@ev.Id">@title</a></h3>
+                                    <p class="ev-line">Organised by @ev.Organiser</p>
+                                    <p class="ev-line"><strong>@ev.Date.ToString("HH:mm")</strong> at @ev.Venue</p>
+                                </div>
+                            </div>
+
+                            <div class="ev-stub">
+                                <div class="ev-price">@(ev.TicketPrice == 0 ? "Free" : ev.TicketPrice.ToString("C"))</div>
+
+                                @if (isPast)
+                                {
+                                    <span class="ev-status ev-status--past">Ended</span>
+                                }
+                                else if (soldOut)
+                                {
+                                    <span class="ev-status ev-status--out">Sold out</span>
+                                }
+                                else if (low)
+                                {
+                                    <span class="ev-status ev-status--low">Only @ev.Capacity left</span>
+                                }
+                                else
+                                {
+                                    <span class="ev-status">@ev.Capacity spots left</span>
+                                }
+
+                            </div>
+                        </article>
+
+                    }
+                </div>
+            </section>
+        }
+
+        <div class="ev-empty" id="evFilterEmpty" hidden>
+            <h2>No events match those filters</h2>
+            <p>Pick another category or show past events to see more.</p>
+        </div>
+    }
+    else
+    {
+        <div class="ev-empty">
+            @if (string.IsNullOrWhiteSpace(keyword))
+            {
+                <h2>No events yet</h2>
+                <p>Add your first event and it will show up here, grouped by month.</p>
+                <a asp-action="Create" class="btn ef-btn-create">+ New Event</a>
+            }
+            else
+            {
+                <h2>No events match &ldquo;@keyword&rdquo;</h2>
+                <p>Check the spelling or search by a venue, organiser or category instead.</p>
+                <a asp-action="Index" class="btn ef-btn-create">Show all events</a>
+            }
+        </div>
+    }
+</div>

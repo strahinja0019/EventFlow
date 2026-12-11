@@ -3,44 +3,167 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - EventPlanner</title>
+    <title>@ViewData["Title"] - EventFlow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/EventPlanner.styles.css" asp-append-version="true" />
+    <style>
+        :root {
+            --ef-bg: #f8f7f4;
+            --ef-surface: #ffffff;
+            --ef-ink: #16181d;
+            --ef-muted: #5c6270;
+            --ef-border: #e5e2dc;
+            --ef-accent: #1e40af;
+            --ef-accent-hover: #172554;
+        }
+
+        body {
+            background-color: var(--ef-bg);
+            color: var(--ef-ink);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            margin-bottom:0 !important;
+        }
+
+        .ef-navbar {
+            background-color: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--ef-border);
+            padding-top: 0.75rem;
+            padding-bottom: 0.75rem;
+        }
+
+        .ef-brand {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 1.65rem;
+            letter-spacing: -0.01em;
+            color: var(--ef-ink) !important;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .ef-brand-mark {
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            background-color: var(--ef-accent);
+            display: inline-block;
+            transform: rotate(12deg);
+        }
+
+        .ef-nav-link {
+            font-size: 0.92rem;
+            font-weight: 500;
+            color: var(--ef-muted) !important;
+            padding: 0.45rem 0.75rem !important;
+            border-radius: 0.5rem;
+            transition: color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .ef-nav-link:hover,
+        .ef-nav-link:focus {
+            color: var(--ef-ink) !important;
+            background-color: #f1efe9;
+        }
+
+        .ef-btn-create {
+            background-color: var(--ef-accent);
+            border-color: var(--ef-accent);
+            color: #fff;
+            font-size: 0.88rem;
+            font-weight: 600;
+            padding: 0.45rem 0.95rem;
+            border-radius: 0.5rem;
+        }
+
+        .ef-btn-create:hover {
+            background-color: var(--ef-accent-hover);
+            border-color: var(--ef-accent-hover);
+            color: #fff;
+        }
+
+        .ef-main-wrap {
+            flex: 1 0 auto;
+            padding-top: 2rem;
+            padding-bottom: 3rem;
+        }
+
+        .ef-surface {
+            background-color: var(--ef-surface);
+            border: 1px solid var(--ef-border);
+            border-radius: 0.85rem;
+            padding: 1.75rem;
+            box-shadow: 0 1px 2px rgba(22, 24, 29, 0.04);
+        }
+
+        .ef-footer {
+            background-color: var(--ef-surface);
+            border-top: 1px solid var(--ef-border);
+            color: var(--ef-muted);
+            font-size: 0.875rem;
+            padding: 1.25rem 0;
+        }
+
+        .ef-footer a {
+            color: var(--ef-ink);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .ef-footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">EventPlanner</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-md ef-navbar">
+            <div class="container">
+                <a class="navbar-brand ef-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="ef-brand-mark" aria-hidden="true"></span>
+                    <span>EventFlow</span>
+                </a>
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#eventFlowNav"
+                        aria-controls="eventFlowNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="collapse navbar-collapse" id="eventFlowNav">
+                    <ul class="navbar-nav me-auto mb-2 mb-md-0 ms-md-3 gap-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link ef-nav-link" asp-area="" asp-controller="Events" asp-action="Index">Events</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                            <a class="nav-link ef-nav-link" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+
+    <div class="container ef-main-wrap">
+        <main role="main" class="ef-surface">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - EventPlanner - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <footer class="ef-footer">
+        <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+            <div>&copy; 2026 EventFlow &mdash; Events, Sessions &amp; Print/Digital Publishing</div>
+            <div class="d-flex gap-3">
+                <a asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            </div>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

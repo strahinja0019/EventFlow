@@ -1,6 +1,15 @@
+using Common.Interfaces;
 using DataAccess.Context;
+using DataAccess.Repositories;
+using EventPlanner.Services.DocumentGeneration;
+using EventPlanner.Services.DocumentGeneration.Implementations;
+using EventPlanner.Services.DocumentStorage.Implementations;
+using EventPlanner.Services.DocumentStorage.Interface;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using QuestPDF.Infrastructure;
+
+QuestPDF.Settings.License = LicenseType.Community;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,7 +23,31 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.Requ
     .AddEntityFrameworkStores<EventContext>();
 builder.Services.AddControllersWithViews();
 
-builder.Services.AddControllersWithViews();
+
+
+
+
+
+string storageImplementation = builder.Configuration["CurrentDocumentStorageImp"].ToString();
+
+if (storageImplementation == "hosted")
+{
+    builder.Services.AddScoped<IDocumentStorage, HostedDocumentStorage>();
+}
+else
+{
+    builder.Services.AddScoped<IDocumentStorage, NoSaveDocumentStorage>();
+}
+
+builder.Services.AddScoped<IEventRepository, EventRepository>();
+builder.Services.AddScoped<ProgrammeGenerator>();
+builder.Services.AddScoped<DocumentGenerationService>();
+builder.Services.AddScoped<EventDocumentFactory>();
+
+
+
+
+
 
 var app = builder.Build();
 
