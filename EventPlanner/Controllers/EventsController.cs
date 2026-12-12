@@ -1,7 +1,6 @@
 ﻿using Common.Interfaces;
 using Common.Models;
 using EventPlanner.Services.DocumentGeneration;
-using EventPlanner.Services.DocumentStorage.Interface;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EventPlanner.Controllers

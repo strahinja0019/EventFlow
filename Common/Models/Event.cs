@@ -36,7 +36,7 @@ namespace Common.Models
         [StringLength(100)]
         public string Organiser { get; set; }
 
-        [Column(TypeName = "decimal(10,2)")]
+        [Column(TypeName = "decimal(18,2)")]
         public decimal TicketPrice { get; set; }
 
         public int Capacity { get; set; }

@@ -27,9 +27,9 @@ namespace EventPlanner.Services.DocumentGeneration
 
             return _documentFactory.CreateGenerator(documentType).Generate(eventItem,
                                                                                     (layout==null? null :
-                                                                                    (layout == "Minimal"? new MinimalLayoutStrategy():
-                                                                                    (layout=="Professional"? new ProfessionalLayoutStrategy():
-                                                                                    (layout=="Conference"? new ConferenceLayoutStrategy():
+                                                                                    (layout == "minimal"? new MinimalLayoutStrategy():
+                                                                                    (layout=="professional"? new ProfessionalLayoutStrategy():
+                                                                                    (layout=="conference"? new ConferenceLayoutStrategy():
                                                                                     null
                                                                                     )))
                                                                                     )
