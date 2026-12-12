@@ -18,12 +18,19 @@ namespace EventPlanner.Services.PosterLayouts.Implementations
                     page.PageColor(Colors.White);
                     page.DefaultTextStyle(x => x.FontSize(12).FontColor(Colors.Grey.Darken4));
 
-                    // Left-aligned title, clean/minimal formatting (event title & date)
+                    // Centered minimalist poster layout
                     page.Content().Column(col =>
                     {
-                        col.Spacing(12);
-                        col.Item().Text(eventItem.Title).FontSize(26).SemiBold();
-                        col.Item().Text(eventItem.Date.ToString("MMMM dd, yyyy")).FontSize(13).FontColor(Colors.Grey.Darken1);
+                        col.Spacing(14);
+
+                        col.Item().AlignCenter().Text(eventItem.Category).FontSize(11).FontColor(Colors.Grey.Darken1);
+                        col.Item().AlignCenter().Text(eventItem.Title).FontSize(30).SemiBold();
+                        col.Item().AlignCenter().Text(eventItem.Date.ToString("MMMM dd, yyyy · HH:mm")).FontSize(13).FontColor(Colors.Grey.Darken1);
+                        col.Item().AlignCenter().Text(eventItem.Venue).FontSize(12);
+                        col.Item().PaddingTop(8).LineHorizontal(1).LineColor(Colors.Grey.Lighten2);
+                        col.Item().PaddingTop(8).AlignCenter().Text(eventItem.Description).FontSize(12);
+                        col.Item().PaddingTop(14).AlignCenter().Text("Organised by " + eventItem.Organiser).FontSize(11).FontColor(Colors.Grey.Darken1);
+                        col.Item().AlignCenter().Text("Price: " + eventItem.TicketPrice.ToString("C") + "  |  Capacity: " + eventItem.Capacity).FontSize(11).FontColor(Colors.Grey.Darken1);
                     });
                 });
             }).GeneratePdf();

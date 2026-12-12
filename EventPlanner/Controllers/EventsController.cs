@@ -80,25 +80,48 @@ namespace EventPlanner.Controllers
 
         }
 
+        [HttpPost]
+        public IActionResult AddSession(Session session)
+        {
+            var singleEvent = _eventsRepository.GetEvent(session.EventId);
+            if (singleEvent == null)
+            {
+                return RedirectToAction("Index");
+            }
+
+            DateTime windowStart = singleEvent.Date;
+            DateTime windowEnd = singleEvent.Date.AddHours(24);
+
+            bool outOfBounds = session.StartTime < windowStart || session.EndTime > windowEnd || session.EndTime <= session.StartTime;
+            bool overlaps = _eventsRepository.GetAllSessionsForEvent(singleEvent)
+                .Any(s => session.StartTime < s.EndTime && session.EndTime > s.StartTime);
+
+            if (outOfBounds || overlaps)
+            {
+                TempData["error"] = "Session must be within 24 hours of the event start and cannot overlap existing sessions.";
+                return RedirectToAction("Details", new { id = session.EventId });
+            }
+            _eventsRepository.AddSessionToEvent(session);
+            return RedirectToAction("Details", new { id = session.EventId });
+        }
+
         public IActionResult GeneratePdf(Event singleEvent, string docType = "poster", string? layout = null)
         {
             ArgumentNullException.ThrowIfNull(singleEvent);
 
             byte[] pdfBytes = _documentGenerationService.GenerateDocument(singleEvent, docType, layout);
 
-            string cleanDocType = string.IsNullOrWhiteSpace(docType) ? "document" : docType.Trim().ToLowerInvariant();
             string cleanLayout = string.IsNullOrWhiteSpace(layout) ? string.Empty : $"_{layout.Trim().ToLowerInvariant()}";
-            string fileName = $"{cleanDocType}_{singleEvent.Id}{cleanLayout}.pdf";
+            string fileName = $"{docType}_{singleEvent.Id}{cleanLayout}.pdf";
 
             string storageResult = _documentStorage.UploadDocument(pdfBytes, fileName);
 
-            // HostedDocumentStorage returns a relative path like "/documents/poster_minimal.pdf" (or full URL)
             if (storageResult.StartsWith("/", StringComparison.OrdinalIgnoreCase) ||
                 Uri.TryCreate(storageResult, UriKind.Absolute, out _))
             {
                 return Redirect(storageResult);
             }
-            return File(Convert.FromBase64String(storageResult), "application/pdf", fileName); //I didnt want to use the pdfBytes directly because it is defeating the purpose of the storage service.
+            return File(Convert.FromBase64String(storageResult), "application/pdf", fileName);
         }
 
     }

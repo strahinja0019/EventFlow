@@ -22,6 +22,38 @@
     var sessions = (ViewBag.Sessions as IEnumerable<Session> ?? Enumerable.Empty<Session>())
         .OrderBy(s => s.StartTime)
         .ToList();
+
+    var windowStart = Model.Date;
+    var windowEnd = Model.Date.AddHours(24);
+    var minDateAttr = windowStart.ToString("yyyy-MM-ddTHH:mm");
+    var maxDateAttr = windowEnd.ToString("yyyy-MM-ddTHH:mm");
+
+    // Pick the first free 1-hour slot inside [windowStart, windowEnd]
+    var suggestedStart = windowStart;
+    foreach (var s in sessions)
+    {
+        if (s.StartTime <= suggestedStart && s.EndTime > suggestedStart)
+        {
+            suggestedStart = s.EndTime;
+        }
+    }
+    if (suggestedStart >= windowEnd)
+    {
+        suggestedStart = windowStart;
+    }
+    var suggestedEnd = suggestedStart.AddHours(1) > windowEnd ? windowEnd : suggestedStart.AddHours(1);
+
+    var defaultStart = suggestedStart.ToString("yyyy-MM-ddTHH:mm");
+    var defaultEnd = suggestedEnd.ToString("yyyy-MM-ddTHH:mm");
+
+    var existingRangesJson = System.Text.Json.JsonSerializer.Serialize(
+        sessions.Select(s => new
+        {
+            title = s.Title,
+            start = s.StartTime.ToString("yyyy-MM-ddTHH:mm"),
+            end = s.EndTime.ToString("yyyy-MM-ddTHH:mm")
+        })
+    );
 }
 
 <style>
@@ -262,24 +294,6 @@
         border-top: 1px dashed #cfcbc2;
     }
 
-    .evd-btn-edit {
-        background: var(--ef-ink);
-        color: #fff;
-        border: 1px solid var(--ef-ink);
-        border-radius: 999px;
-        padding: 0.48rem 1.2rem;
-        font-size: 0.86rem;
-        font-weight: 600;
-        text-decoration: none;
-        transition: background-color .15s, border-color .15s;
-    }
-
-        .evd-btn-edit:hover {
-            background: var(--ef-accent);
-            border-color: var(--ef-accent);
-            color: #fff;
-        }
-
     .evd-btn-del {
         background: #fff;
         color: var(--evd-danger);
@@ -518,6 +532,145 @@
         font-size: 0.92rem;
     }
 
+        .evd-empty.is-hidden {
+            display: none;
+        }
+
+    /* Inline New Session Card */
+    .evd-session-create {
+        display: none;
+        margin-top: 0.8rem;
+        padding: 1.25rem 1.35rem;
+        background: var(--evd-tint);
+        border: 1.5px solid var(--ef-ink);
+        border-radius: 14px;
+    }
+
+        .evd-session-create.is-open {
+            display: block;
+        }
+
+    .evd-session-create-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+        padding-bottom: 0.65rem;
+        border-bottom: 1px dashed #cfcbc2;
+    }
+
+    .evd-session-create-title {
+        font-family: 'Instrument Serif', Georgia, serif;
+        font-size: 1.5rem;
+        line-height: 1;
+        margin: 0;
+    }
+
+    .evd-window-hint {
+        font-size: 0.78rem;
+        color: var(--ef-muted);
+    }
+
+    .evd-session-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.9rem 1.15rem;
+    }
+
+    .evd-input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+    }
+
+    .evd-input {
+        width: 100%;
+        background: #fff;
+        border: 1px solid var(--ef-border);
+        border-radius: 10px;
+        padding: 0.52rem 0.8rem;
+        font-size: 0.9rem;
+        color: var(--ef-ink);
+        transition: border-color .15s;
+    }
+
+        .evd-input:focus {
+            outline: none;
+            border-color: var(--ef-ink);
+        }
+
+        .evd-input.is-invalid {
+            border-color: var(--evd-danger);
+            background: #fff8f8;
+        }
+
+    .evd-session-error {
+        display: none;
+        margin-top: 0.85rem;
+        padding: 0.6rem 0.9rem;
+        border-radius: 10px;
+        background: #fdf1f1;
+        border: 1px solid #e5b8b9;
+        color: var(--evd-danger);
+        font-size: 0.84rem;
+        font-weight: 600;
+    }
+
+        .evd-session-error.is-visible {
+            display: block;
+        }
+
+    .evd-session-form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.6rem;
+        margin-top: 1.1rem;
+        padding-top: 0.9rem;
+        border-top: 1px dashed #cfcbc2;
+    }
+
+    .evd-btn-cancel {
+        background: #fff;
+        color: var(--ef-muted);
+        border: 1px solid var(--ef-border);
+        border-radius: 999px;
+        padding: 0.45rem 1.1rem;
+        font-size: 0.84rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+        .evd-btn-cancel:hover {
+            color: var(--ef-ink);
+            border-color: var(--ef-ink);
+        }
+
+    .evd-btn-confirm {
+        background: var(--ef-ink);
+        color: #fff;
+        border: 1px solid var(--ef-ink);
+        border-radius: 999px;
+        padding: 0.48rem 1.3rem;
+        font-size: 0.86rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color .15s, border-color .15s;
+    }
+
+        .evd-btn-confirm:hover {
+            background: var(--ef-accent);
+            border-color: var(--ef-accent);
+        }
+
+        .evd-btn-confirm:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
     .evd-btn-add-full {
         display: flex;
         align-items: center;
@@ -532,7 +685,7 @@
         font-family: 'Instrument Serif', Georgia, serif;
         font-size: 2.1rem;
         line-height: 1;
-        text-decoration: none;
+        cursor: pointer;
         transition: background-color .15s, border-color .15s, color .15s;
     }
 
@@ -541,6 +694,10 @@
             border-style: solid;
             border-color: var(--ef-ink);
             color: #fff;
+        }
+
+        .evd-btn-add-full.is-hidden {
+            display: none;
         }
 
     @@media (max-width: 820px) {
@@ -558,7 +715,8 @@
     }
 
     @@media (max-width: 640px) {
-        .evd-session-row {
+        .evd-session-row,
+        .evd-session-grid {
             grid-template-columns: minmax(0, 1fr);
         }
 
@@ -630,7 +788,6 @@
                 </div>
 
                 <div class="evd-actions">
-                    <a asp-controller="Events" asp-action="Edit" asp-route-id="@Model.Id" class="evd-btn-edit">Edit Event</a>
                     <form asp-controller="Events" asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline"
                           onsubmit="return confirm('Delete this event and its sessions?');">
                         @Html.AntiForgeryToken()
@@ -644,7 +801,18 @@
     <!-- Left-Aligned PDF Form Below Display -->
     <form class="evd-pdf-form" id="evdPdfForm" asp-controller="Events" asp-action="GeneratePdf" method="post">
         @Html.AntiForgeryToken()
-        <input type="hidden" name="id" value="@Model.Id" />
+
+        <input type="hidden" name="singleEvent.Id" value="@Model.Id" />
+        <input type="hidden" name="singleEvent.Title" value="@Model.Title" />
+        <input type="hidden" name="singleEvent.Description" value="@Model.Description" />
+        <input type="hidden" name="singleEvent.Date" value="@Model.Date.ToString("o")" />
+        <input type="hidden" name="singleEvent.Venue" value="@Model.Venue" />
+        <input type="hidden" name="singleEvent.Category" value="@Model.Category" />
+        <input type="hidden" name="singleEvent.Organiser" value="@Model.Organiser" />
+        <input type="hidden" name="singleEvent.TicketPrice" value="@Model.TicketPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+        <input type="hidden" name="singleEvent.Capacity" value="@Model.Capacity" />
+        <input type="hidden" name="singleEvent.ImagePath" value="@Model.ImagePath" />
+
         <input type="hidden" name="docType" id="evdDocTypeInput" value="poster" />
         <input type="hidden" name="layout" id="evdLayoutInput" value="Conference" />
 
@@ -695,12 +863,59 @@
         }
         else
         {
-            <div class="evd-empty">No sessions have been added to this event yet.</div>
+            <div class="evd-empty" id="evdEmptySessions">No sessions have been added to this event yet.</div>
         }
 
-        <a asp-controller="Sessions" asp-action="Create" asp-route-eventId="@Model.Id" class="evd-btn-add-full" aria-label="Add session">
+        <!-- Inline New Session Form Card -->
+        <form class="evd-session-create" id="evdSessionCreateCard" asp-controller="Events" asp-action="AddSession" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="EventId" value="@Model.Id" />
+
+            <div class="evd-session-create-head">
+                <h3 class="evd-session-create-title">New Session</h3>
+                <span class="evd-window-hint">Allowed: @windowStart.ToString("d MMM HH:mm") &ndash; @windowEnd.ToString("d MMM HH:mm")</span>
+            </div>
+
+            <div class="evd-session-grid">
+                <div class="evd-input-group">
+                    <label class="evd-field-lbl" for="sessionTitle">Title</label>
+                    <input class="evd-input" id="sessionTitle" name="Title" type="text" placeholder="Session title" required />
+                </div>
+
+                <div class="evd-input-group">
+                    <label class="evd-field-lbl" for="sessionSpeaker">Speaker</label>
+                    <input class="evd-input" id="sessionSpeaker" name="Speaker" type="text" placeholder="Speaker name" required />
+                </div>
+
+                <div class="evd-input-group">
+                    <label class="evd-field-lbl" for="sessionRoom">Room</label>
+                    <input class="evd-input" id="sessionRoom" name="Room" type="text" placeholder="Hall A / Room 101" required />
+                </div>
+
+                <div class="evd-input-group">
+                    <label class="evd-field-lbl" for="sessionStart">Start Time</label>
+                    <input class="evd-input" id="sessionStart" name="StartTime" type="datetime-local"
+                           min="@minDateAttr" max="@maxDateAttr" value="@defaultStart" required />
+                </div>
+
+                <div class="evd-input-group">
+                    <label class="evd-field-lbl" for="sessionEnd">End Time</label>
+                    <input class="evd-input" id="sessionEnd" name="EndTime" type="datetime-local"
+                           min="@minDateAttr" max="@maxDateAttr" value="@defaultEnd" required />
+                </div>
+            </div>
+
+            <div class="evd-session-error" id="evdSessionError" role="alert"></div>
+
+            <div class="evd-session-form-actions">
+                <button type="button" class="evd-btn-cancel" id="evdCancelSessionBtn">Cancel</button>
+                <button type="submit" class="evd-btn-confirm" id="evdConfirmSessionBtn">Confirm</button>
+            </div>
+        </form>
+
+        <button type="button" class="evd-btn-add-full" id="evdAddSessionBtn" aria-label="Add session">
             +
-        </a>
+        </button>
     </section>
 </div>
 
@@ -711,34 +926,144 @@
         var layoutRow = document.getElementById('evdPosterLayouts');
         var docTypeInput = document.getElementById('evdDocTypeInput');
         var layoutInput = document.getElementById('evdLayoutInput');
-        if (!form || !slider || !layoutRow || !docTypeInput || !layoutInput) return;
 
-        var typeButtons = slider.querySelectorAll('.evd-slider-opt');
-        var layoutChips = layoutRow.querySelectorAll('.evd-layout-chip');
+        if (form && slider && layoutRow && docTypeInput && layoutInput) {
+            var typeButtons = slider.querySelectorAll('.evd-slider-opt');
+            var layoutChips = layoutRow.querySelectorAll('.evd-layout-chip');
 
-        typeButtons.forEach(function(btn) {
-            btn.addEventListener('click', function() {
-                var mode = btn.dataset.type;
-                slider.dataset.mode = mode;
-                docTypeInput.value = mode;
+            typeButtons.forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    var mode = btn.dataset.type;
+                    slider.dataset.mode = mode;
+                    docTypeInput.value = mode;
 
-                typeButtons.forEach(function(b) {
-                    b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
-                });
+                    typeButtons.forEach(function(b) {
+                        b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+                    });
 
-                var isPoster = mode === 'poster';
-                layoutRow.classList.toggle('is-open', isPoster);
-                layoutInput.disabled = !isPoster;
-            });
-        });
-
-        layoutChips.forEach(function(chip) {
-            chip.addEventListener('click', function() {
-                layoutInput.value = chip.dataset.layout;
-                layoutChips.forEach(function(c) {
-                    c.setAttribute('aria-pressed', c === chip ? 'true' : 'false');
+                    var isPoster = mode === 'poster';
+                    layoutRow.classList.toggle('is-open', isPoster);
+                    layoutInput.disabled = !isPoster;
                 });
             });
-        });
+
+            layoutChips.forEach(function(chip) {
+                chip.addEventListener('click', function() {
+                    layoutInput.value = chip.dataset.layout;
+                    layoutChips.forEach(function(c) {
+                        c.setAttribute('aria-pressed', c === chip ? 'true' : 'false');
+                    });
+                });
+            });
+        }
+
+        var addBtn = document.getElementById('evdAddSessionBtn');
+        var cancelBtn = document.getElementById('evdCancelSessionBtn');
+        var createCard = document.getElementById('evdSessionCreateCard');
+        var emptyBox = document.getElementById('evdEmptySessions');
+        var titleInput = document.getElementById('sessionTitle');
+        var startInput = document.getElementById('sessionStart');
+        var endInput = document.getElementById('sessionEnd');
+        var errorBox = document.getElementById('evdSessionError');
+        var confirmBtn = document.getElementById('evdConfirmSessionBtn');
+
+        var windowMinStr = '@minDateAttr';
+        var windowMaxStr = '@maxDateAttr';
+        var existingSessions = @Html.Raw(existingRangesJson);
+
+        function parseLocal(val) {
+            return val ? new Date(val).getTime() : NaN;
+        }
+
+        function formatTime(val) {
+            return val ? val.replace('T', ' ') : '';
+        }
+
+        function validateSessionSchedule() {
+            if (!startInput || !endInput || !errorBox) return true;
+
+            var startMs = parseLocal(startInput.value);
+            var endMs = parseLocal(endInput.value);
+            var minMs = parseLocal(windowMinStr);
+            var maxMs = parseLocal(windowMaxStr);
+            var message = '';
+
+            if (!isNaN(startMs)) {
+                endInput.min = startInput.value > windowMinStr ? startInput.value : windowMinStr;
+            }
+
+            if (isNaN(startMs) || isNaN(endMs)) {
+                message = 'Please select both a start and end time.';
+            } else if (startMs < minMs || endMs > maxMs) {
+                message = 'Session must be between ' + formatTime(windowMinStr) + ' and ' + formatTime(windowMaxStr) + '.';
+            } else if (endMs <= startMs) {
+                message = 'End time must be after start time.';
+            } else {
+                for (var i = 0; i < existingSessions.length; i++) {
+                    var s = existingSessions[i];
+                    var sStart = parseLocal(s.start);
+                    var sEnd = parseLocal(s.end);
+                    if (startMs < sEnd && endMs > sStart) {
+                        message = 'Overlaps with "' + s.title + '" (' + formatTime(s.start) + ' – ' + s.end.split('T')[1] + ').';
+                        break;
+                    }
+                }
+            }
+
+            var isValid = message === '';
+            startInput.classList.toggle('is-invalid', !isValid);
+            endInput.classList.toggle('is-invalid', !isValid);
+            errorBox.textContent = message;
+            errorBox.classList.toggle('is-visible', !isValid);
+            if (confirmBtn) {
+                confirmBtn.disabled = !isValid;
+            }
+            return isValid;
+        }
+
+        if (startInput && endInput) {
+            startInput.addEventListener('change', validateSessionSchedule);
+            endInput.addEventListener('change', validateSessionSchedule);
+        }
+
+        if (createCard) {
+            createCard.addEventListener('submit', function(e) {
+                if (!validateSessionSchedule()) {
+                    e.preventDefault();
+                }
+            });
+        }
+
+        if (addBtn && createCard) {
+            addBtn.addEventListener('click', function() {
+                createCard.classList.add('is-open');
+                addBtn.classList.add('is-hidden');
+                if (emptyBox) {
+                    emptyBox.classList.add('is-hidden');
+                }
+                validateSessionSchedule();
+                if (titleInput) {
+                    titleInput.focus();
+                }
+            });
+        }
+
+        if (cancelBtn && createCard && addBtn) {
+            cancelBtn.addEventListener('click', function() {
+                createCard.classList.remove('is-open');
+                createCard.reset();
+                if (errorBox) {
+                    errorBox.textContent = '';
+                    errorBox.classList.remove('is-visible');
+                }
+                if (startInput) startInput.classList.remove('is-invalid');
+                if (endInput) endInput.classList.remove('is-invalid');
+                if (confirmBtn) confirmBtn.disabled = false;
+                addBtn.classList.remove('is-hidden');
+                if (emptyBox) {
+                    emptyBox.classList.remove('is-hidden');
+                }
+            });
+        }
     })();
 </script>
