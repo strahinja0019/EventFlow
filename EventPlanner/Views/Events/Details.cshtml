@@ -294,23 +294,6 @@
         border-top: 1px dashed #cfcbc2;
     }
 
-    .evd-btn-del {
-        background: #fff;
-        color: var(--evd-danger);
-        border: 1px solid #e5b8b9;
-        border-radius: 999px;
-        padding: 0.48rem 1.2rem;
-        font-size: 0.86rem;
-        font-weight: 600;
-        cursor: pointer;
-        transition: background-color .15s, color .15s, border-color .15s;
-    }
-
-        .evd-btn-del:hover {
-            background: var(--evd-danger);
-            border-color: var(--evd-danger);
-            color: #fff;
-        }
 
     /* ---------- Left-Aligned PDF Form Below Display ---------- */
     .evd-pdf-form {
@@ -786,14 +769,6 @@
                     <div class="evd-field-lbl">Description</div>
                     <p class="evd-briefing-text">@Model.Description</p>
                 </div>
-
-                <div class="evd-actions">
-                    <form asp-controller="Events" asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline"
-                          onsubmit="return confirm('Delete this event and its sessions?');">
-                        @Html.AntiForgeryToken()
-                        <button type="submit" class="evd-btn-del">Delete Event</button>
-                    </form>
-                </div>
             </div>
         </div>
     </section>
@@ -802,17 +777,7 @@
     <form class="evd-pdf-form" id="evdPdfForm" asp-controller="Events" asp-action="GeneratePdf" method="post">
         @Html.AntiForgeryToken()
 
-        <input type="hidden" name="singleEvent.Id" value="@Model.Id" />
-        <input type="hidden" name="singleEvent.Title" value="@Model.Title" />
-        <input type="hidden" name="singleEvent.Description" value="@Model.Description" />
-        <input type="hidden" name="singleEvent.Date" value="@Model.Date.ToString("o")" />
-        <input type="hidden" name="singleEvent.Venue" value="@Model.Venue" />
-        <input type="hidden" name="singleEvent.Category" value="@Model.Category" />
-        <input type="hidden" name="singleEvent.Organiser" value="@Model.Organiser" />
-        <input type="hidden" name="singleEvent.TicketPrice" value="@Model.TicketPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
-        <input type="hidden" name="singleEvent.Capacity" value="@Model.Capacity" />
-        <input type="hidden" name="singleEvent.ImagePath" value="@Model.ImagePath" />
-
+        <input type="hidden" name="eventId" value="@Model.Id" />
         <input type="hidden" name="docType" id="evdDocTypeInput" value="poster" />
         <input type="hidden" name="layout" id="evdLayoutInput" value="Conference" />
 

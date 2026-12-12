@@ -9,11 +9,11 @@ using System.Threading.Tasks;
 
 namespace DataAccess.Repositories
 {
-    public class EventRepository : IEventRepository
+    public class EventDbRepository : IEventRepository
     {
 
         private EventContext _context;
-        public EventRepository(EventContext context)
+        public EventDbRepository(EventContext context)
         {
             _context = context;
         }

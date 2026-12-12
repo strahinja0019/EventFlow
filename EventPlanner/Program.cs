@@ -39,7 +39,7 @@ else
     builder.Services.AddScoped<IDocumentStorage, NoSaveDocumentStorage>();
 }
 
-builder.Services.AddScoped<IEventRepository, EventRepository>();
+builder.Services.AddScoped<IEventRepository, EventDbRepository>();
 builder.Services.AddScoped<ProgrammeGenerator>();
 builder.Services.AddScoped<DocumentGenerationService>();
 builder.Services.AddScoped<EventDocumentFactory>();

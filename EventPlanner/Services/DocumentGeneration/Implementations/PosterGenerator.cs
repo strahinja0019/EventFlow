@@ -5,7 +5,6 @@ namespace EventPlanner.Services.DocumentGeneration.Implementations
 {
     public class PosterGenerator : IDocumentGenerator
     {
-        //ONLY EVENT, SO TITLE AND DATE, NOT ALL SESSIONS IN THE EVENT
         public byte[] Generate(Event eventItem, IPosterLayoutStrategy? layoutStrategy = null)
         {
             if (layoutStrategy == null)

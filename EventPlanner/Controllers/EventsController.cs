@@ -10,14 +10,10 @@ namespace EventPlanner.Controllers
     {
 
         private IEventRepository _eventsRepository;
-        private DocumentGenerationService _documentGenerationService;
-        private IDocumentStorage _documentStorage;
 
-        public EventsController(IEventRepository eventsRepository, DocumentGenerationService documentGenerationService, IDocumentStorage documentStorage)
+        public EventsController(IEventRepository eventsRepository)
         {
             _eventsRepository = eventsRepository;
-            _documentGenerationService = documentGenerationService;
-            _documentStorage = documentStorage;
         }
 
         public IActionResult Index()
@@ -80,7 +76,6 @@ namespace EventPlanner.Controllers
 
         }
 
-        [HttpPost]
         public IActionResult AddSession(Session session)
         {
             var singleEvent = _eventsRepository.GetEvent(session.EventId);
@@ -105,8 +100,9 @@ namespace EventPlanner.Controllers
             return RedirectToAction("Details", new { id = session.EventId });
         }
 
-        public IActionResult GeneratePdf(Event singleEvent, string docType = "poster", string? layout = null)
+        public IActionResult GeneratePdf(int eventId, [FromServices] DocumentGenerationService _documentGenerationService, string docType = "poster", string? layout = null)
         {
+            var singleEvent = _eventsRepository.GetEvent(eventId) ?? throw new ArgumentException("Event not found"); ;
             ArgumentNullException.ThrowIfNull(singleEvent);
 
             byte[] pdfBytes = _documentGenerationService.GenerateDocument(singleEvent, docType, layout);
@@ -114,7 +110,7 @@ namespace EventPlanner.Controllers
             string cleanLayout = string.IsNullOrWhiteSpace(layout) ? string.Empty : $"_{layout.Trim().ToLowerInvariant()}";
             string fileName = $"{docType}_{singleEvent.Id}{cleanLayout}.pdf";
 
-            string storageResult = _documentStorage.UploadDocument(pdfBytes, fileName);
+            string storageResult = _documentGenerationService.SaveDocument(pdfBytes, fileName);
 
             if (storageResult.StartsWith("/", StringComparison.OrdinalIgnoreCase) ||
                 Uri.TryCreate(storageResult, UriKind.Absolute, out _))
