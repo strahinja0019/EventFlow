@@ -30,11 +30,11 @@ builder.Services.AddControllersWithViews();
 
 string storageImplementation = builder.Configuration["CurrentDocumentStorageImp"].ToString();
 
-if (storageImplementation == "hosted")
+if (storageImplementation == "Hosted")
 {
     builder.Services.AddScoped<IDocumentStorage, HostedDocumentStorage>();
 }
-else
+else if (storageImplementation == "NoSave")
 {
     builder.Services.AddScoped<IDocumentStorage, NoSaveDocumentStorage>();
 }
