@@ -17,9 +17,11 @@ namespace Common.Models
         public int Id { get; set; }
 
         [Required(AllowEmptyStrings = false, ErrorMessage = "Cannot be left blank")]
+        [StringLength(100)]
         public string Title { get; set; }
 
         [Required(AllowEmptyStrings = false, ErrorMessage = "Cannot be left blank")]
+        [StringLength(100)]
         public string Speaker { get; set; }
 
         public DateTime StartTime { get; set; }
@@ -27,6 +29,7 @@ namespace Common.Models
         public DateTime EndTime { get; set; }
 
         [Required(AllowEmptyStrings = false, ErrorMessage = "Cannot be left blank")]
+        [StringLength(50)]
         public string Room { get; set; }
 
 

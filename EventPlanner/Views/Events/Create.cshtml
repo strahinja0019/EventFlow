@@ -249,6 +249,14 @@
         grid-column: 1 / -1;
     }
 
+    .x-lbl-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 0.5rem;
+        margin-bottom: 0.25rem;
+    }
+
     .x-lbl {
         font-size: 0.7rem;
         font-weight: 700;
@@ -256,8 +264,22 @@
         text-transform: uppercase;
         color: var(--ef-muted);
         display: block;
-        margin-bottom: 0.25rem;
     }
+
+    .x-count {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--ef-muted);
+        font-variant-numeric: tabular-nums;
+    }
+
+        .x-count.is-near {
+            color: #9a5b00;
+        }
+
+        .x-count.is-over {
+            color: #a3262a;
+        }
 
     .x-line {
         width: 100%;
@@ -273,6 +295,10 @@
         .x-line:focus {
             outline: none;
             border-bottom-color: var(--ef-accent);
+        }
+
+        .x-line.is-over {
+            border-bottom-color: #a3262a;
         }
 
     .x-line--big {
@@ -298,6 +324,10 @@
 
         .x-ruled:focus {
             outline: none;
+        }
+
+        .x-ruled.is-over {
+            border-left-color: #a3262a;
         }
 
     .x-tags {
@@ -404,14 +434,24 @@
 
         <div class="x-grid">
             <div class="x-span-2">
-                <label asp-for="Title" class="x-lbl">Title</label>
-                <input asp-for="Title" class="x-line x-line--big" placeholder="Event title..." autocomplete="off" />
+                <div class="x-lbl-row">
+                    <label asp-for="Title" class="x-lbl">Title</label>
+                    <span class="x-count" data-len-for="Title" data-max="100">0 / 100</span>
+                </div>
+                <input asp-for="Title" maxlength="100"
+                       data-val="true" data-val-maxlength="The field Title must be a string or array type with a maximum length of '100'." data-val-maxlength-max="100"
+                       class="x-line x-line--big" placeholder="Event title..." autocomplete="off" />
                 <span asp-validation-for="Title"></span>
             </div>
 
             <div>
-                <label asp-for="Category" class="x-lbl">Category</label>
-                <input asp-for="Category" class="x-line" placeholder="Category..." autocomplete="off" />
+                <div class="x-lbl-row">
+                    <label asp-for="Category" class="x-lbl">Category</label>
+                    <span class="x-count" data-len-for="Category" data-max="50">0 / 50</span>
+                </div>
+                <input asp-for="Category" maxlength="50"
+                       data-val="true" data-val-maxlength="The field Category must be a string or array type with a maximum length of '50'." data-val-maxlength-max="50"
+                       class="x-line" placeholder="Category..." autocomplete="off" />
                 <div class="x-tags">
                     <button type="button" class="x-tag" data-fill="Party">Party</button>
                     <button type="button" class="x-tag" data-fill="Workshop">Workshop</button>
@@ -422,14 +462,24 @@
             </div>
 
             <div class="x-span-3">
-                <label asp-for="Description" class="x-lbl">Description</label>
-                <textarea asp-for="Description" class="x-ruled" placeholder="Write details across the ruled lines..."></textarea>
+                <div class="x-lbl-row">
+                    <label asp-for="Description" class="x-lbl">Description</label>
+                    <span class="x-count" data-len-for="Description" data-max="1000">0 / 1000</span>
+                </div>
+                <textarea asp-for="Description" maxlength="1000"
+                          data-val="true" data-val-maxlength="The field Description must be a string or array type with a maximum length of '1000'." data-val-maxlength-max="1000"
+                          class="x-ruled" placeholder="Write details across the ruled lines..."></textarea>
                 <span asp-validation-for="Description"></span>
             </div>
 
             <div>
-                <label asp-for="Organiser" class="x-lbl">Organiser</label>
-                <input asp-for="Organiser" class="x-line" placeholder="Host or team..." autocomplete="off" />
+                <div class="x-lbl-row">
+                    <label asp-for="Organiser" class="x-lbl">Organiser</label>
+                    <span class="x-count" data-len-for="Organiser" data-max="100">0 / 100</span>
+                </div>
+                <input asp-for="Organiser" maxlength="100"
+                       data-val="true" data-val-maxlength="The field Organiser must be a string or array type with a maximum length of '100'." data-val-maxlength-max="100"
+                       class="x-line" placeholder="Host or team..." autocomplete="off" />
                 <span asp-validation-for="Organiser"></span>
             </div>
 
@@ -445,8 +495,13 @@
             </div>
 
             <div>
-                <label asp-for="Venue" class="x-lbl">Venue</label>
-                <input asp-for="Venue" class="x-line" placeholder="Where it takes place..." autocomplete="off" />
+                <div class="x-lbl-row">
+                    <label asp-for="Venue" class="x-lbl">Venue</label>
+                    <span class="x-count" data-len-for="Venue" data-max="150">0 / 150</span>
+                </div>
+                <input asp-for="Venue" maxlength="150"
+                       data-val="true" data-val-maxlength="The field Venue must be a string or array type with a maximum length of '150'." data-val-maxlength-max="150"
+                       class="x-line" placeholder="Where it takes place..." autocomplete="off" />
                 <span asp-validation-for="Venue"></span>
             </div>
 
@@ -463,8 +518,13 @@
             </div>
 
             <div class="x-span-3">
-                <label asp-for="ImagePath" class="x-lbl">Image URL (optional)</label>
-                <input asp-for="ImagePath" type="url" class="x-line" placeholder="https://..." autocomplete="off" />
+                <div class="x-lbl-row">
+                    <label asp-for="ImagePath" class="x-lbl">Image URL (optional)</label>
+                    <span class="x-count" data-len-for="ImagePath" data-max="500">0 / 500</span>
+                </div>
+                <input asp-for="ImagePath" type="url" maxlength="500"
+                       data-val="true" data-val-maxlength="The field ImagePath must be a string or array type with a maximum length of '500'." data-val-maxlength-max="500"
+                       class="x-line" placeholder="https://..." autocomplete="off" />
                 <span asp-validation-for="ImagePath"></span>
             </div>
         </div>
@@ -485,6 +545,24 @@
             if (!form) return;
 
             const money = new Intl.NumberFormat(undefined, { style: 'currency', currency: 'EUR' });
+
+            function updateLengths() {
+                let anyOver = false;
+                document.querySelectorAll('.x-count[data-len-for]').forEach(counter => {
+                    const field = $(counter.dataset.lenFor);
+                    const max = parseInt(counter.dataset.max, 10);
+                    if (!field || isNaN(max)) return;
+                    const len = field.value.length;
+                    counter.textContent = `${len} / ${max}`;
+                    const isOver = len > max;
+                    const isNear = !isOver && len >= Math.floor(max * 0.85);
+                    counter.classList.toggle('is-over', isOver);
+                    counter.classList.toggle('is-near', isNear);
+                    field.classList.toggle('is-over', isOver);
+                    if (isOver) anyOver = true;
+                });
+                return !anyOver;
+            }
 
             function syncDate() {
                 const d = $('crDate').value;
@@ -507,6 +585,8 @@
             }
 
             function render() {
+                updateLengths();
+
                 const title = $('Title').value.trim();
                 $('pvTitle').textContent = title || 'Untitled';
                 $('pvTitle').classList.toggle('is-empty', !title);
@@ -555,6 +635,12 @@
                 else if (cap <= 10) { st.textContent = `Only ${cap} left`; st.classList.add('ev-status--low'); }
                 else { st.textContent = `${cap} spots left`; }
             }
+
+            form.addEventListener('submit', function(e) {
+                if (!updateLengths()) {
+                    e.preventDefault();
+                }
+            });
 
             $('ImagePath').addEventListener('input', () => {
                 const url = $('ImagePath').value.trim();

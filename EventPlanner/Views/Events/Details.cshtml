@@ -568,6 +568,32 @@
         gap: 0.3rem;
     }
 
+    .evd-lbl-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 0.5rem;
+    }
+
+        .evd-lbl-row .evd-field-lbl {
+            margin-bottom: 0;
+        }
+
+    .evd-count {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--ef-muted);
+        font-variant-numeric: tabular-nums;
+    }
+
+        .evd-count.is-near {
+            color: #9a5b00;
+        }
+
+        .evd-count.is-over {
+            color: var(--evd-danger);
+        }
+
     .evd-input {
         width: 100%;
         background: #fff;
@@ -843,18 +869,30 @@
 
             <div class="evd-session-grid">
                 <div class="evd-input-group">
-                    <label class="evd-field-lbl" for="sessionTitle">Title</label>
-                    <input class="evd-input" id="sessionTitle" name="Title" type="text" placeholder="Session title" required />
+                    <div class="evd-lbl-row">
+                        <label class="evd-field-lbl" for="sessionTitle">Title</label>
+                        <span class="evd-count" data-len-for="sessionTitle" data-max="100">0 / 100</span>
+                    </div>
+                    <input class="evd-input" id="sessionTitle" name="Title" type="text" maxlength="100"
+                           placeholder="Session title" required />
                 </div>
 
                 <div class="evd-input-group">
-                    <label class="evd-field-lbl" for="sessionSpeaker">Speaker</label>
-                    <input class="evd-input" id="sessionSpeaker" name="Speaker" type="text" placeholder="Speaker name" required />
+                    <div class="evd-lbl-row">
+                        <label class="evd-field-lbl" for="sessionSpeaker">Speaker</label>
+                        <span class="evd-count" data-len-for="sessionSpeaker" data-max="100">0 / 100</span>
+                    </div>
+                    <input class="evd-input" id="sessionSpeaker" name="Speaker" type="text" maxlength="100"
+                           placeholder="Speaker name" required />
                 </div>
 
                 <div class="evd-input-group">
-                    <label class="evd-field-lbl" for="sessionRoom">Room</label>
-                    <input class="evd-input" id="sessionRoom" name="Room" type="text" placeholder="Hall A / Room 101" required />
+                    <div class="evd-lbl-row">
+                        <label class="evd-field-lbl" for="sessionRoom">Room</label>
+                        <span class="evd-count" data-len-for="sessionRoom" data-max="50">0 / 50</span>
+                    </div>
+                    <input class="evd-input" id="sessionRoom" name="Room" type="text" maxlength="50"
+                           placeholder="Hall A / Room 101" required />
                 </div>
 
                 <div class="evd-input-group">
@@ -936,6 +974,26 @@
         var windowMaxStr = '@maxDateAttr';
         var existingSessions = @Html.Raw(existingRangesJson);
 
+        function updateSessionLengths() {
+            var overField = null;
+            document.querySelectorAll('.evd-count[data-len-for]').forEach(function(counter) {
+                var field = document.getElementById(counter.dataset.lenFor);
+                var max = parseInt(counter.dataset.max, 10);
+                if (!field || isNaN(max)) return;
+                var len = field.value.length;
+                counter.textContent = len + ' / ' + max;
+                var isOver = len > max;
+                var isNear = !isOver && len >= Math.floor(max * 0.85);
+                counter.classList.toggle('is-over', isOver);
+                counter.classList.toggle('is-near', isNear);
+                field.classList.toggle('is-invalid', isOver);
+                if (isOver && !overField) {
+                    overField = { name: field.name, max: max };
+                }
+            });
+            return overField;
+        }
+
         function parseLocal(val) {
             return val ? new Date(val).getTime() : NaN;
         }
@@ -944,25 +1002,32 @@
             return val ? val.replace('T', ' ') : '';
         }
 
-        function validateSessionSchedule() {
+        function validateSessionForm() {
             if (!startInput || !endInput || !errorBox) return true;
 
+            var overField = updateSessionLengths();
             var startMs = parseLocal(startInput.value);
             var endMs = parseLocal(endInput.value);
             var minMs = parseLocal(windowMinStr);
             var maxMs = parseLocal(windowMaxStr);
             var message = '';
+            var scheduleInvalid = false;
 
             if (!isNaN(startMs)) {
                 endInput.min = startInput.value > windowMinStr ? startInput.value : windowMinStr;
             }
 
-            if (isNaN(startMs) || isNaN(endMs)) {
+            if (overField) {
+                message = overField.name + ' cannot exceed ' + overField.max + ' characters.';
+            } else if (isNaN(startMs) || isNaN(endMs)) {
                 message = 'Please select both a start and end time.';
+                scheduleInvalid = true;
             } else if (startMs < minMs || endMs > maxMs) {
                 message = 'Session must be between ' + formatTime(windowMinStr) + ' and ' + formatTime(windowMaxStr) + '.';
+                scheduleInvalid = true;
             } else if (endMs <= startMs) {
                 message = 'End time must be after start time.';
+                scheduleInvalid = true;
             } else {
                 for (var i = 0; i < existingSessions.length; i++) {
                     var s = existingSessions[i];
@@ -970,14 +1035,15 @@
                     var sEnd = parseLocal(s.end);
                     if (startMs < sEnd && endMs > sStart) {
                         message = 'Overlaps with "' + s.title + '" (' + formatTime(s.start) + ' – ' + s.end.split('T')[1] + ').';
+                        scheduleInvalid = true;
                         break;
                     }
                 }
             }
 
             var isValid = message === '';
-            startInput.classList.toggle('is-invalid', !isValid);
-            endInput.classList.toggle('is-invalid', !isValid);
+            startInput.classList.toggle('is-invalid', scheduleInvalid);
+            endInput.classList.toggle('is-invalid', scheduleInvalid);
             errorBox.textContent = message;
             errorBox.classList.toggle('is-visible', !isValid);
             if (confirmBtn) {
@@ -986,14 +1052,11 @@
             return isValid;
         }
 
-        if (startInput && endInput) {
-            startInput.addEventListener('change', validateSessionSchedule);
-            endInput.addEventListener('change', validateSessionSchedule);
-        }
-
         if (createCard) {
+            createCard.addEventListener('input', validateSessionForm);
+            createCard.addEventListener('change', validateSessionForm);
             createCard.addEventListener('submit', function(e) {
-                if (!validateSessionSchedule()) {
+                if (!validateSessionForm()) {
                     e.preventDefault();
                 }
             });
@@ -1006,7 +1069,7 @@
                 if (emptyBox) {
                     emptyBox.classList.add('is-hidden');
                 }
-                validateSessionSchedule();
+                validateSessionForm();
                 if (titleInput) {
                     titleInput.focus();
                 }
@@ -1017,6 +1080,7 @@
             cancelBtn.addEventListener('click', function() {
                 createCard.classList.remove('is-open');
                 createCard.reset();
+                updateSessionLengths();
                 if (errorBox) {
                     errorBox.textContent = '';
                     errorBox.classList.remove('is-visible');

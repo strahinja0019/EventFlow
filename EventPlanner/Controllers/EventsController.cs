@@ -54,26 +54,37 @@ namespace EventPlanner.Controllers
         {
             try
             {
+                bool exceedsLengths =
+                    (e.Title?.Length ?? 0) > 100 ||
+                    (e.Category?.Length ?? 0) > 50 ||
+                    (e.Description?.Length ?? 0) > 1000 ||
+                    (e.Organiser?.Length ?? 0) > 100 ||
+                    (e.Venue?.Length ?? 0) > 150 ||
+                    (e.ImagePath?.Length ?? 0) > 500;
+
+                if (exceedsLengths)
+                {
+                    TempData["error"] = "One or more fields exceed the maximum allowed length.";
+                    return View();
+                }
+
                 var count = _eventsRepository.GetEvent(e.Id);
                 if (count == null)
                 {
-
                     _eventsRepository.AddEvent(e);
-                    ModelState.Clear(); // Clear the form after successful submission, found this on DEV Community.
+                    ModelState.Clear();
                     TempData["message"] = "Event added successfully";
-                }
-                else
-                {
-                    TempData["error"] = "Event already exists";
+                    return View();
                 }
 
+                TempData["error"] = "Event already exists";
+                return View();
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 TempData["error"] = "Event was not added. Check your inputs";
+                return View();
             }
-            return View();
-
         }
 
         public IActionResult AddSession(Session session)
